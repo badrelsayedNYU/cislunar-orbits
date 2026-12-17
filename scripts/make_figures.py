@@ -24,13 +24,14 @@ from cr3bp.units import LU_KM, MU, R_MOON_KM, VU_KMS  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "scripts"))
 import house_style as house  # noqa: E402
+import legend_check
 
 RES = ROOT / "data" / "results"
 FIG = ROOT / "docs" / "figures"
 
-# Okabe-Ito colour-blind-safe palette (house figure style, scripts/house_style.py)
-BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN = ("#0072B2", "#D55E00", "#009E73", "#E69F00",
-                                              "#CC79A7", "#009E73")
+# Paul Tol muted palette (house figure style, scripts/house_style.py)
+INDIGO, TEAL, WINE, OLIVE, PURPLE, WINE_ALT = ("#332288", "#44AA99", "#882255", "#999933",
+                                              "#AA4499", "#882255")
 INK, INK2 = "#000000", "#6E6E6E"
 
 house.use("web")
@@ -58,9 +59,9 @@ def fig_families():
     fig = plt.figure(figsize=house.fs(10, 4.6))
     for p, lp in enumerate(("L1", "L2")):
         ax = fig.add_subplot(1, 2, p + 1, projection="3d")
-        for name, color, label in ((f"lyapunov_{lp}", BLUE, "Lyapunov"),
-                                   (f"halo_{lp}_N", ORANGE, "halo, northern"),
-                                   (f"halo_{lp}_S", AQUA, "halo, southern")):
+        for name, color, label in ((f"lyapunov_{lp}", INDIGO, "Lyapunov"),
+                                   (f"halo_{lp}_N", TEAL, "halo, northern"),
+                                   (f"halo_{lp}_S", WINE, "halo, southern")):
             d = load(name)
             idx = np.linspace(0, len(d["T"]) - 1, 14 if "lyap" in name else 18).astype(int)
             if "lyap" in name:
@@ -77,6 +78,7 @@ def fig_families():
         ax.set_box_aspect((1, 1, 1))
         _equal_3d(ax)
         ax.legend(loc="upper left", fontsize="small")
+    legend_check.finalize(fig)
     fig.savefig(FIG / "families_3d.png")
     plt.close(fig)
 
@@ -108,11 +110,11 @@ def fig_overlay():
         inside = (cat.jacobi >= d["C"].min()) & (cat.jacobi <= d["C"].max())
         sub = sub[inside[sub]]
         a0, a1 = axes[0, k], axes[1, k]
-        a0.plot(d["C"], d["T"], color=BLUE, lw=1.6, label="this work", zorder=2)
-        a0.scatter(cat.jacobi[sub], cat.period[sub], s=9, color=ORANGE, edgecolor="white",
+        a0.plot(d["C"], d["T"], color=INDIGO, lw=1.6, label="this work", zorder=2)
+        a0.scatter(cat.jacobi[sub], cat.period[sub], s=9, color=TEAL, edgecolor="white",
                    linewidth=0.4, label="JPL catalog", zorder=3)
-        a1.plot(d["C"], d["nu"], color=BLUE, lw=1.6, zorder=2)
-        a1.scatter(cat.jacobi[sub], cat.stability[sub], s=9, color=ORANGE, edgecolor="white",
+        a1.plot(d["C"], d["nu"], color=INDIGO, lw=1.6, zorder=2)
+        a1.scatter(cat.jacobi[sub], cat.stability[sub], s=9, color=TEAL, edgecolor="white",
                    linewidth=0.4, zorder=3)
         a1.set_yscale("log")
         a0.set_title(title)
@@ -123,6 +125,7 @@ def fig_overlay():
             a0.legend(loc="best", fontsize="small")
     fig.suptitle("Computed families vs. the JPL Three-Body Periodic Orbit catalog", fontsize="large",
                  fontweight="bold", color=INK)
+    legend_check.finalize(fig)
     fig.savefig(FIG / "jpl_overlay.png")
     plt.close(fig)
 
@@ -137,10 +140,10 @@ def fig_errors():
         i = np.arange(len(e))
         ok = np.isfinite(e)
         ax = axes[k]
-        ax.semilogy(i[ok & ~fold], np.maximum(e[ok & ~fold], 1e-16), "o", ms=2.5, color=BLUE,
+        ax.semilogy(i[ok & ~fold], np.maximum(e[ok & ~fold], 1e-16), "o", ms=2.5, color=INDIGO,
                     label="interpolated at matching C")
         if fold.any():
-            ax.semilogy(i[ok & fold], np.maximum(e[ok & fold], 1e-16), "o", ms=3.5, color=ORANGE,
+            ax.semilogy(i[ok & fold], np.maximum(e[ok & fold], 1e-16), "o", ms=3.5, color=TEAL,
                         label="within ΔC = 1e-4 of a fold in C")
         s = json.loads((RES / f"{name}.json").read_text())["comparisons"][name]["pointwise"]
         ax.axhline(s["T_relerr_max"], color=INK2, lw=1, ls="--",
@@ -151,6 +154,7 @@ def fig_errors():
             ax.set_ylabel("|T - T_JPL| / T_JPL")
     h, l = axes[3].get_legend_handles_labels()
     fig.legend(h, l, loc="outside lower center", ncol=3, fontsize="small")
+    legend_check.finalize(fig)
     fig.savefig(FIG / "jpl_period_error.png")
     plt.close(fig)
 
@@ -158,7 +162,7 @@ def fig_errors():
 def fig_nrho():
     n = json.loads((RES / "nrho.json").read_text())
     fig, axes = plt.subplots(1, 3, figsize=house.fs(11, 5.2), gridspec_kw={"width_ratios": [0.9, 1.6, 1.6]})
-    for uname, color, label in (("jpl", BLUE, "JPL constants"), ("folta", ORANGE, "Folta et al. 2022 constants")):
+    for uname, color, label in (("jpl", INDIGO, "JPL constants"), ("folta", TEAL, "Folta et al. 2022 constants")):
         o = n["orbits"][uname]["9:2"][0]
         u = n["orbits"][uname]["constants"]
         X0 = np.array(o["X0"])
@@ -181,6 +185,7 @@ def fig_nrho():
     fig.legend(h, l, loc="outside lower center", ncol=2, fontsize="small")
     fig.suptitle("9:2 synodic-resonant L2 southern NRHO, period 6.562 d (CR3BP)", fontsize="large",
                  fontweight="bold", color=INK)
+    legend_check.finalize(fig)
     fig.savefig(FIG / "nrho_9_2.png")
     plt.close(fig)
 
@@ -189,8 +194,8 @@ def fig_manifolds():
     m = np.load(RES / "manifolds.npz")
     s = json.loads((RES / "manifolds.json").read_text())
     fig, (a0, a1) = plt.subplots(1, 2, figsize=house.fs(12, 4.8), gridspec_kw={"width_ratios": [1.35, 1]})
-    for key, color, label in (("L1_unstable", BLUE, "L1 Lyapunov, unstable manifold (forward)"),
-                              ("L2_stable", ORANGE, "L2 Lyapunov, stable manifold (backward)")):
+    for key, color, label in (("L1_unstable", INDIGO, "L1 Lyapunov, unstable manifold (forward)"),
+                              ("L2_stable", TEAL, "L2 Lyapunov, stable manifold (backward)")):
         arcs = m[f"{key}_arcs"]
         for j, arc in enumerate(arcs):
             a0.plot((arc[:, 0] - (1 - MU)) * LU_KM / 1e3, arc[:, 1] * LU_KM / 1e3, color=color,
@@ -205,14 +210,15 @@ def fig_manifolds():
     if "heteroclinic_L1" in m:
         for k in ("heteroclinic_L1", "heteroclinic_L2"):
             h = m[k]
-            a0.plot((h[:, 0] - (1 - MU)) * LU_KM / 1e3, h[:, 1] * LU_KM / 1e3, color=GREEN, lw=1.8,
+            a0.plot((h[:, 0] - (1 - MU)) * LU_KM / 1e3, h[:, 1] * LU_KM / 1e3, color=WINE_ALT, lw=1.8,
                     label="heteroclinic connection" if k.endswith("L1") else None)
         hs = s["heteroclinic"]["section_state"]
-        a1.plot(hs[1] * LU_KM / 1e3, hs[4] * VU_KMS, "*", ms=13, color=GREEN,
+        a1.plot(hs[1] * LU_KM / 1e3, hs[4] * VU_KMS, "*", ms=13, color=WINE_ALT,
                 markeredgecolor="white", label="heteroclinic connection", zorder=5)
     a0.add_patch(plt.Circle((0, 0), R_MOON_KM / 1e3, color="#8f8e89", zorder=4))
     a0.axvline(0, color=INK2, lw=0.8, ls="--")
-    a0.text(1.5, -61, "section x = 1 - μ", color=INK2, fontsize="small")
+    a0.text(1.5, -61, "section x = 1 - μ", color=INK2, fontsize="small",
+            bbox={"facecolor": "white", "edgecolor": "none", "pad": 1})
     a0.set_aspect("equal")
     a0.set_xlim(-80, 80)
     a0.set_ylim(-65, 65)
@@ -224,6 +230,7 @@ def fig_manifolds():
     a1.set_ylabel("ẏ [km/s]")
     a1.set_title("Poincaré section x = 1 - μ, y < 0")
     a1.legend(fontsize="x-small", loc="best")
+    legend_check.finalize(fig)
     fig.savefig(FIG / "manifolds.png")
     plt.close(fig)
 
