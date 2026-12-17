@@ -22,21 +22,18 @@ from cr3bp.dynamics import propagate  # noqa: E402
 from cr3bp.jpl import load_family  # noqa: E402
 from cr3bp.units import LU_KM, MU, R_MOON_KM, VU_KMS  # noqa: E402
 
+sys.path.insert(0, str(ROOT / "scripts"))
+import house_style as house  # noqa: E402
+
 RES = ROOT / "data" / "results"
 FIG = ROOT / "docs" / "figures"
 
-# reference categorical palette (light), fixed order
-BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN = ("#2a78d6", "#eb6834", "#1baf7a", "#eda100",
-                                              "#e87ba4", "#008300")
-INK, INK2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
+# Okabe-Ito colour-blind-safe palette (house figure style, scripts/house_style.py)
+BLUE, ORANGE, AQUA, YELLOW, MAGENTA, GREEN = ("#0072B2", "#D55E00", "#009E73", "#E69F00",
+                                              "#CC79A7", "#009E73")
+INK, INK2 = "#000000", "#6E6E6E"
 
-plt.rcParams.update({
-    "font.size": 9, "axes.edgecolor": INK2, "axes.labelcolor": INK, "xtick.color": INK2,
-    "ytick.color": INK2, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
-    "axes.spines.top": False, "axes.spines.right": False, "legend.frameon": False,
-    "figure.facecolor": "white", "axes.facecolor": "white", "savefig.dpi": 160,
-    "axes.titlesize": 10, "axes.titleweight": "bold",
-})
+house.use("web")
 
 FAMS = [("lyapunov_L1", "L1 Lyapunov"), ("lyapunov_L2", "L2 Lyapunov"),
         ("halo_L1_S", "L1 halo (southern)"), ("halo_L2_S", "L2 halo (southern)")]
@@ -58,7 +55,7 @@ def moon_sphere(ax, center_km=(0, 0, 0)):
 
 
 def fig_families():
-    fig = plt.figure(figsize=(10, 4.6))
+    fig = plt.figure(figsize=house.fs(10, 4.6))
     for p, lp in enumerate(("L1", "L2")):
         ax = fig.add_subplot(1, 2, p + 1, projection="3d")
         for name, color, label in ((f"lyapunov_{lp}", BLUE, "Lyapunov"),
@@ -79,8 +76,7 @@ def fig_families():
         ax.view_init(elev=18, azim=-60)
         ax.set_box_aspect((1, 1, 1))
         _equal_3d(ax)
-        ax.legend(loc="upper left", fontsize=8)
-    fig.tight_layout()
+        ax.legend(loc="upper left", fontsize="small")
     fig.savefig(FIG / "families_3d.png")
     plt.close(fig)
 
@@ -103,7 +99,7 @@ def _equal_3d(ax):
 
 def fig_overlay():
     """Period and stability index vs Jacobi constant: our families (line) vs JPL (points)."""
-    fig, axes = plt.subplots(2, 4, figsize=(13, 6))
+    fig, axes = plt.subplots(2, 4, figsize=house.fs(13, 6))
     for k, (name, title) in enumerate(FAMS):
         d = load(name)
         cat = load_family(name)
@@ -124,17 +120,16 @@ def fig_overlay():
         if k == 0:
             a0.set_ylabel("period T [TU]")
             a1.set_ylabel("stability index ν (log)")
-            a0.legend(loc="best", fontsize=8)
-    fig.suptitle("Computed families vs. the JPL Three-Body Periodic Orbit catalog", fontsize=11,
+            a0.legend(loc="best", fontsize="small")
+    fig.suptitle("Computed families vs. the JPL Three-Body Periodic Orbit catalog", fontsize="large",
                  fontweight="bold", color=INK)
-    fig.tight_layout()
     fig.savefig(FIG / "jpl_overlay.png")
     plt.close(fig)
 
 
 def fig_errors():
     """Relative period error along each family against the interpolated catalog."""
-    fig, axes = plt.subplots(1, 4, figsize=(13, 3.2), sharey=True)
+    fig, axes = plt.subplots(1, 4, figsize=house.fs(13, 3.2), sharey=True)
     for k, (name, title) in enumerate(FAMS):
         d = load(name)
         e = np.abs(d["T"] - d[f"T_cat_{name}"]) / d[f"T_cat_{name}"]
@@ -155,15 +150,14 @@ def fig_errors():
         if k == 0:
             ax.set_ylabel("|T - T_JPL| / T_JPL")
     h, l = axes[3].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=3, fontsize=8)
-    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    fig.legend(h, l, loc="outside lower center", ncol=3, fontsize="small")
     fig.savefig(FIG / "jpl_period_error.png")
     plt.close(fig)
 
 
 def fig_nrho():
     n = json.loads((RES / "nrho.json").read_text())
-    fig, axes = plt.subplots(1, 3, figsize=(11, 5.2), gridspec_kw={"width_ratios": [0.9, 1.6, 1.6]})
+    fig, axes = plt.subplots(1, 3, figsize=house.fs(11, 5.2), gridspec_kw={"width_ratios": [0.9, 1.6, 1.6]})
     for uname, color, label in (("jpl", BLUE, "JPL constants"), ("folta", ORANGE, "Folta et al. 2022 constants")):
         o = n["orbits"][uname]["9:2"][0]
         u = n["orbits"][uname]["constants"]
@@ -184,10 +178,9 @@ def fig_nrho():
     axes[1].set_title("y-z")
     axes[2].set_title("x-y")
     h, l = axes[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=2, fontsize=8.5)
-    fig.suptitle("9:2 synodic-resonant L2 southern NRHO, period 6.562 d (CR3BP)", fontsize=11,
+    fig.legend(h, l, loc="outside lower center", ncol=2, fontsize="small")
+    fig.suptitle("9:2 synodic-resonant L2 southern NRHO, period 6.562 d (CR3BP)", fontsize="large",
                  fontweight="bold", color=INK)
-    fig.tight_layout(rect=(0, 0.07, 1, 1))
     fig.savefig(FIG / "nrho_9_2.png")
     plt.close(fig)
 
@@ -195,7 +188,7 @@ def fig_nrho():
 def fig_manifolds():
     m = np.load(RES / "manifolds.npz")
     s = json.loads((RES / "manifolds.json").read_text())
-    fig, (a0, a1) = plt.subplots(1, 2, figsize=(12, 4.8), gridspec_kw={"width_ratios": [1.35, 1]})
+    fig, (a0, a1) = plt.subplots(1, 2, figsize=house.fs(12, 4.8), gridspec_kw={"width_ratios": [1.35, 1]})
     for key, color, label in (("L1_unstable", BLUE, "L1 Lyapunov, unstable manifold (forward)"),
                               ("L2_stable", ORANGE, "L2 Lyapunov, stable manifold (backward)")):
         arcs = m[f"{key}_arcs"]
@@ -219,19 +212,18 @@ def fig_manifolds():
                 markeredgecolor="white", label="heteroclinic connection", zorder=5)
     a0.add_patch(plt.Circle((0, 0), R_MOON_KM / 1e3, color="#8f8e89", zorder=4))
     a0.axvline(0, color=INK2, lw=0.8, ls="--")
-    a0.text(1.5, 52, "section x = 1 - μ", color=INK2, fontsize=8)
+    a0.text(1.5, -61, "section x = 1 - μ", color=INK2, fontsize="small")
     a0.set_aspect("equal")
     a0.set_xlim(-80, 80)
     a0.set_ylim(-65, 65)
     a0.set_xlabel("x from Moon [10³ km]")
     a0.set_ylabel("y [10³ km]")
     a0.set_title(f"Manifold tubes at C = {s['C']}")
-    a0.legend(fontsize=7, loc="upper left")
+    a0.legend(fontsize="x-small", loc="upper left")
     a1.set_xlabel("y at x = 1 - μ [10³ km]")
     a1.set_ylabel("ẏ [km/s]")
     a1.set_title("Poincaré section x = 1 - μ, y < 0")
-    a1.legend(fontsize=7, loc="best")
-    fig.tight_layout()
+    a1.legend(fontsize="x-small", loc="best")
     fig.savefig(FIG / "manifolds.png")
     plt.close(fig)
 
