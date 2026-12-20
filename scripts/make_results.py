@@ -227,9 +227,11 @@ def main():
         w(f"| {FAM_TITLES[r['family']]} | {r['T_published']} | {r['C_published']:.6f} | "
           f"{r['C_ours']:.7f} | {r['C_diff']:+.1e} | {e(r['max_state_diff'])} |")
     w("")
-    w(f"All six agree to within the table's rounding: max |ΔC| = "
+    w(f"All six agree to within about one unit in the sixth decimal: max |ΔC| = "
       f"{e(max(abs(r['C_diff']) for r in ft['rows']))}, max state difference "
-      f"{e(max(r['max_state_diff'] for r in ft['rows']))}.")
+      f"{e(max(r['max_state_diff'] for r in ft['rows']))}. The check uses the JPL μ "
+      f"({ft['mu_used']:.12f}), not the Folta et al. Table 2 μ "
+      f"({j('nrho')['orbits']['folta']['constants']['mu']:.12f}).")
     w("")
 
     # ---- milestone 4 ----

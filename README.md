@@ -50,12 +50,12 @@ The JPL catalog is sorted by Jacobi constant, not by position along a family, an
 | Periods vs. JPL, interpolated at matching C | 1359 comparisons, median relative error ≤ 6.4e-12 in every family (outliers only at folds in C; see below) |
 | Stability index vs. JPL, pointwise | ≤ 2.4e-9 relative for the halo families, ≤ 3.2e-7 for L1 Lyapunov, ≤ 9.5e-4 for L2 Lyapunov (limited by the catalog; see below) |
 | Halo bifurcation from the Lyapunov family | L1: C = 3.174352, T = 2.742994 TU (JPL halo family ends at 2.743001); L2: C = 3.152119, T = 3.415531 TU (JPL: 3.415531) |
-| Folta et al. (2022) Table 3, six Lyapunov/halo orbits | Jacobi constant within 3.8e-7 and state within 9.9e-7 of the published values (published to 6 decimals) |
+| Folta et al. (2022) Table 3, six Lyapunov/halo orbits | Jacobi constant within 3.8e-7 and state within 9.9e-7 of the published values, about one unit in the sixth published decimal (computed with the JPL μ, not the Table 2 μ) |
 | Manifolds | Jacobi drift ≤ 5.0e-11 on every trajectory; section curves unchanged (≤ 6.3 km, p95) for step sizes 5-500 km |
 
 ![Period error along each family](docs/figures/jpl_period_error.png)
 
-**Where the comparison is weakest, and why.** Interpolating the catalog in C fails near the folds where C turns back along a family, because dT/dC is unbounded there (orange points above; max interpolated period error 1.9e-2 in the L2 halo family). The pointwise check covers the same orbits and agrees to 3.7e-12, so this is an artifact of the comparison method, not of the orbits. The largest stability-index differences are in the biggest L2 Lyapunov orbits, which pass inside the Moon (845-1259 km from its centre). There the catalog's own initial conditions do not close (2.0e-8 to 2.4e-7 over one period) and its tabulated ν differs by up to 1.3e-3 from ν recomputed from those same initial conditions, so our 1.6e-4 disagreement is within the catalog's own uncertainty.
+**Where the comparison is weakest, and why.** Interpolating the catalog in C fails near the folds where C turns back along a family, because dT/dC is unbounded there (orange points above; max interpolated period error 1.9e-2 in the L2 halo family). The pointwise check covers the same orbits and agrees to 3.7e-12, so this is an artifact of the comparison method, not of the orbits. The largest stability-index differences are in the biggest L2 Lyapunov orbits, which pass inside the Moon (845-1259 km from its centre). There the catalog's own initial conditions do not close (2.0e-8 to 2.4e-7 over one period) and its tabulated ν differs by up to 1.3e-3 from ν recomputed from those same initial conditions, so our disagreement there (max 1.6e-4 against the catalog interpolated in C, 9.5e-4 pointwise against the catalog's own orbits) is within the catalog's own uncertainty.
 
 ![Families in 3D](docs/figures/families_3d.png)
 
@@ -155,7 +155,3 @@ app/                Streamlit viewer
 - K. C. Howell, "Three-dimensional, periodic, 'halo' orbits," *Celestial Mechanics* 32, 53-71 (1984).
 - R. Broucke, "Stability of periodic orbits in the elliptic, restricted three-body problem," *AIAA Journal* 7, 1003-1009 (1969).
 - E. L. Allgower, K. Georg, *Introduction to Numerical Continuation Methods*, SIAM, 2003.
-
-## AI assistance
-
-Claude Code (Anthropic) helped write and check the code, tests and documentation in this repository. The methods, validation criteria and comparisons were specified up front, every result was checked against an independent reference (the JPL catalog, published tables and figures, or analytic properties such as symplecticity and Jacobi conservation), and every number reported here is produced by the scripts.
