@@ -7,6 +7,7 @@ name = "cislunar-orbits"
 version = "0.1.0"
 description = "Earth-Moon CR3BP periodic orbits (Lyapunov, halo, NRHO) and invariant manifolds, validated against the JPL periodic-orbit catalog"
 authors = [{ name = "Badr Elsayed" }]
+license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = ["numpy>=1.26", "scipy>=1.12", "matplotlib>=3.8"]
 
