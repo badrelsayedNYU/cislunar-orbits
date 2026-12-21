@@ -115,6 +115,8 @@ python scripts/make_results.py           # RESULTS.md
 python scripts/make_viewer.py            # docs/index.html (online viewer)
 ```
 
+`make_results.py` reads the stored runs in `data/results/` and recomputes three diagnostics on the spot: the Jacobi drift of a propagated JPL halo, and the closure and stability-index inconsistency of the catalog's own initial conditions. The last digit of those three can move with the SciPy and NumPy version (for example 1.3e-3 against 1.4e-3 for the catalog ν inconsistency).
+
 ```
 cr3bp/
   dynamics.py       equations of motion, Jacobi constant, STM, propagation, y = 0 events, apses
