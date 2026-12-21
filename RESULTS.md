@@ -88,7 +88,7 @@ Our orbit corrected at each published period (starting from our family), compare
 | L2 halo, northern | 3.366323 | 3.128090 | 3.1280904 | +3.5e-07 | 4.2e-7 |
 | L2 halo, northern | 2.269175 | 3.015746 | 3.0157460 | -5.6e-09 | 4.7e-7 |
 
-All six agree to within the table's rounding: max |ΔC| = 3.8e-7, max state difference 9.9e-7.
+All six agree to within about one unit in the sixth decimal: max |ΔC| = 3.8e-7, max state difference 9.9e-7. The check uses the JPL μ (0.012150585610), not the Folta et al. Table 2 μ (0.012150585351).
 
 ## 4. The 9:2 synodic-resonant L2 southern NRHO
 

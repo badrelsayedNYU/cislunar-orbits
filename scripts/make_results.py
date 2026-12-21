@@ -24,7 +24,7 @@ from cr3bp.jpl import FAMILIES, load_family, system  # noqa: E402
 from cr3bp.lagrange import gradient_U, lagrange_points  # noqa: E402
 
 RES = ROOT / "data" / "results"
-PUB = json.loads((ROOT / "data" / "published" / "nrho_references.json").read_text())
+PUB = json.loads((ROOT / "data" / "published" / "nrho_references.json").read_text(encoding="utf-8"))
 FAM_TITLES = {"lyapunov_L1": "L1 Lyapunov", "lyapunov_L2": "L2 Lyapunov",
               "halo_L1_N": "L1 halo, northern", "halo_L1_S": "L1 halo, southern",
               "halo_L2_N": "L2 halo, northern", "halo_L2_S": "L2 halo, southern"}
@@ -36,7 +36,7 @@ def e(x, d=1):
 
 
 def j(name):
-    return json.loads((RES / f"{name}.json").read_text())
+    return json.loads((RES / f"{name}.json").read_text(encoding="utf-8"))
 
 
 def dynamics_checks():
@@ -227,9 +227,11 @@ def main():
         w(f"| {FAM_TITLES[r['family']]} | {r['T_published']} | {r['C_published']:.6f} | "
           f"{r['C_ours']:.7f} | {r['C_diff']:+.1e} | {e(r['max_state_diff'])} |")
     w("")
-    w(f"All six agree to within the table's rounding: max |ΔC| = "
+    w(f"All six agree to within about one unit in the sixth decimal: max |ΔC| = "
       f"{e(max(abs(r['C_diff']) for r in ft['rows']))}, max state difference "
-      f"{e(max(r['max_state_diff'] for r in ft['rows']))}.")
+      f"{e(max(r['max_state_diff'] for r in ft['rows']))}. The check uses the JPL μ "
+      f"({ft['mu_used']:.12f}), not the Folta et al. Table 2 μ "
+      f"({j('nrho')['orbits']['folta']['constants']['mu']:.12f}).")
     w("")
 
     # ---- milestone 4 ----
@@ -349,7 +351,7 @@ def main():
         w("The velocity mismatch comes from the two sides' slightly different Jacobi constants "
           "after the step (second-order offset, above).")
         w("")
-    (ROOT / "RESULTS.md").write_text("\n".join(lines) + "\n")
+    (ROOT / "RESULTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("wrote RESULTS.md")
 
 

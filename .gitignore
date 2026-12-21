@@ -4,4 +4,4 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 data/cache/
-cislunar-orbits_claude-code-prompt.md
+*prompt.md
