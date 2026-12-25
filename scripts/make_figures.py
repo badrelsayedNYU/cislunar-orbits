@@ -70,6 +70,7 @@ def fig_families():
                 xyz = (orbit_xyz(d["X0"][i], d["T"][i], d["rtol"][i]) - [1 - MU, 0, 0]) * LU_KM / 1e3
                 ax.plot(*xyz.T, color=color, lw=0.7, label=label if j == 0 else None)
         moon_sphere_scaled(ax)
+        ax.plot([], [], "o", color="#8f8e89", ms=5, label="Moon (to scale)")
         ax.set_xlabel("x from Moon [10³ km]")
         ax.set_ylabel("y [10³ km]")
         ax.set_zlabel("z [10³ km]")
@@ -100,31 +101,31 @@ def _equal_3d(ax):
 
 
 def fig_overlay():
-    """Period and stability index vs Jacobi constant: our families (line) vs JPL (points)."""
-    fig, axes = plt.subplots(2, 4, figsize=house.fs(13, 6))
-    for k, (name, title) in enumerate(FAMS):
+    """Period and stability index vs Jacobi constant: our families (lines) vs JPL (open circles)."""
+    tu_days = json.loads((RES / "nrho.json").read_text())["orbits"]["jpl"]["constants"]["TU_s"] / 86400
+    fig, axes = plt.subplots(1, 2, figsize=house.fs(9, 5))
+    styles = dict(zip((n for n, _ in FAMS), (INDIGO, TEAL, WINE, OLIVE)))
+    for name, title in FAMS:
         d = load(name)
         cat = load_family(name)
-        sub = np.arange(0, len(cat), max(1, len(cat) // 250))
-        # only catalog points inside the C range we computed
-        inside = (cat.jacobi >= d["C"].min()) & (cat.jacobi <= d["C"].max())
-        sub = sub[inside[sub]]
-        a0, a1 = axes[0, k], axes[1, k]
-        a0.plot(d["C"], d["T"], color=INDIGO, lw=1.6, label="this work", zorder=2)
-        a0.scatter(cat.jacobi[sub], cat.period[sub], s=9, color=TEAL, edgecolor="white",
-                   linewidth=0.4, label="JPL catalog", zorder=3)
-        a1.plot(d["C"], d["nu"], color=INDIGO, lw=1.6, zorder=2)
-        a1.scatter(cat.jacobi[sub], cat.stability[sub], s=9, color=TEAL, edgecolor="white",
-                   linewidth=0.4, zorder=3)
-        a1.set_yscale("log")
-        a0.set_title(title)
-        a1.set_xlabel("Jacobi constant C")
-        if k == 0:
-            a0.set_ylabel("period T [TU]")
-            a1.set_ylabel("stability index ν (log)")
-            a0.legend(loc="best", fontsize="small")
-    fig.suptitle("Computed families vs. the JPL Three-Body Periodic Orbit catalog", fontsize="large",
-                 fontweight="bold", color=INK)
+        # only catalog points inside the C range we computed; about 14 per family, evenly spaced on
+        # the plotted period curve, so the line stays visible between them
+        inside = np.flatnonzero((cat.jacobi >= d["C"].min()) & (cat.jacobi <= d["C"].max()))
+        step = np.hypot(np.diff(cat.jacobi[inside]) / 0.3, np.diff(cat.period[inside]) / 4)
+        arc = np.concatenate([[0], np.cumsum(step)])
+        sub = inside[np.searchsorted(arc, np.linspace(0, arc[-1], 14)).clip(0, len(inside) - 1)]
+        for ax, y, yc in ((axes[0], d["T"] * tu_days, cat.period * tu_days), (axes[1], d["nu"], cat.stability)):
+            ax.plot(d["C"], y, color=styles[name], lw=2.2, label=title, zorder=2)
+            ax.plot(cat.jacobi[sub], yc[sub], "o", ms=5, mfc="none", mec=INK, mew=0.9, zorder=3)
+    axes[0].plot([], [], "o", ms=5, mfc="none", mec=INK, mew=0.9, label="JPL catalog")
+    axes[1].set_yscale("log")
+    axes[0].set_ylabel("Orbit period (days)")
+    axes[1].set_ylabel("Stability index (dimensionless)")
+    for ax in axes:
+        ax.set_xlabel("Jacobi constant (dimensionless)")
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="outside lower center", ncol=3)
+    fig.suptitle("Computed families (lines) lie on the JPL catalog (circles)")
     legend_check.finalize(fig)
     fig.savefig(FIG / "jpl_overlay.png")
     plt.close(fig)
@@ -169,13 +170,14 @@ def fig_nrho():
         X = propagate(X0, o["period_nd"], u["mu"], t_eval=np.linspace(0, o["period_nd"], 3000),
                       rtol=1e-13, atol=1e-13).X
         xyz = (X[:, :3] - [1 - u["mu"], 0, 0]) * u["LU_km"] / 1e3
-        lab = f"{label}: r_p = {o['perilune_radius_km']:.0f} km"
+        lab = f"{label}: closest approach {o['perilune_radius_km']:.0f} km"
         for ax, (i, j) in zip(axes, ((0, 2), (1, 2), (0, 1))):
             ax.plot(xyz[:, i], xyz[:, j], color=color, lw=1.4, label=lab)
     names = "xyz"
     for ax, (i, j) in zip(axes, ((0, 2), (1, 2), (0, 1))):
         ax.add_patch(plt.Circle((0, 0), R_MOON_KM / 1e3, color="#8f8e89", zorder=3))
         ax.set_aspect("equal")
+        ax.margins(0.08)
         ax.set_xlabel(f"{names[i]} from Moon [10³ km]")
         ax.set_ylabel(f"{names[j]} [10³ km]")
     axes[0].set_title("x-z (rotating frame)")
